@@ -104,12 +104,15 @@ class Component extends DCLogic {
       { name: 'Запись до 9:00 или после 20:00', price: '+1 000 ₽ за каждый час' },
       { name: 'Выезд по городу', price: '+4 500 ₽' }
     ];
+    // Фото курсов: img/courses/<папка>/1..N.jpg. Для индивидуального урока фото нет, блоки с фото не показываем
+    const gal = (dir, n) => Array.from({ length: n }, (_, k) => 'img/courses/' + dir + '/' + (k + 1) + '.jpg');
+    const GAL = [gal('base-course', 4), gal('level-up', 4), [], gal('online', 3)];
     const formats = [
-      { n: '01', tag: 'Курс', title: 'Базовый курс визажиста с нуля', text: '5 дней один на один: все основные техники, форма лица и глаз, работа с косметикой и кистями.', price: '60 000 ₽', origin: '50% 44%', zoom: '2.3', tagBg: '#FFFFFF' },
-      { n: '02', tag: 'Индивидуально', title: 'Индивидуальное повышение квалификации', text: 'Программа под ваш запрос: закрываем пробелы и усиливаем нужные навыки.', price: 'от 15 000 ₽', origin: '50% 33%', zoom: '2.4', tagBg: '#FFFFFF' },
-      { n: '03', tag: 'Для себя', title: 'Индивидуальный урок макияжа для себя', text: 'Персональный урок под черты вашего лица, уровень и желаемый результат.', price: '12 000 ₽', origin: '50% 70%', zoom: '2.6', tagBg: '#FFFFFF' },
-      { n: '04', tag: 'Онлайн', title: 'Онлайн-курс по креативному макияжу', text: '3 урока для визажистов: цвет, заклеивание бровей, стразы. Доступ навсегда.', price: '3 900 ₽', origin: '85% 27%', zoom: '2.4', tagBg: '#FFFFFF' }
-    ];
+      { n: '01', tag: 'Курс', title: 'Базовый курс визажиста с нуля', text: '5 дней один на один: все основные техники, форма лица и глаз, работа с косметикой и кистями.', price: '60 000 ₽', tagBg: '#FFFFFF' },
+      { n: '02', tag: 'Индивидуально', title: 'Индивидуальное повышение квалификации', text: 'Программа под ваш запрос: закрываем пробелы и усиливаем нужные навыки.', price: 'от 15 000 ₽', tagBg: '#FFFFFF' },
+      { n: '03', tag: 'Для себя', title: 'Индивидуальный урок макияжа для себя', text: 'Персональный урок под черты вашего лица, уровень и желаемый результат.', price: '12 000 ₽', tagBg: '#FFFFFF' },
+      { n: '04', tag: 'Онлайн', title: 'Онлайн-курс по креативному макияжу', text: '3 урока для визажистов: цвет, заклеивание бровей, стразы. Доступ навсегда.', price: '3 900 ₽', tagBg: '#FFFFFF' }
+    ].map((f, i) => ({ ...f, img: GAL[i][0] || '', hasImg: GAL[i].length > 0, noImg: GAL[i].length === 0, hasWorks: GAL[i].length > 0 }));
     const fmtOpenFns = formats.map((f, i) => ({ ...f, open: () => { if (rm) { this.setState({ fmt: i, flipped: true, drag: 0 }); return; } this.setState({ fmt: i, flipped: false, drag: 0 }); setTimeout(() => this.setState({ flipped: true }), 90); } }));
     const P = (h, p) => ({ h, p, hasP: true, items: [], hasItems: false });
     const L = (h, list, p) => ({ h, p: p || '', hasP: !!p, hasItems: true, items: list.map(x => typeof x === 'string'
@@ -156,7 +159,7 @@ class Component extends DCLogic {
           P('Формат', 'Уроки в закрытом Telegram-канале, доступ навсегда.')
         ] }
     ].map((d, i) => ({ ...formats[i], ...d,
-      works: [0, 1, 2, 3].map(j => { const c = [{ z: 2.3, o: '50% 44%' }, { z: 2.4, o: '85% 27%' }, { z: 2.6, o: '50% 70%' }, { z: 1.15, o: '50% 35%' }][(i + j) % 4]; return { ...c, label: 'Работа ученика ' + (j + 1) + ' из 4', open: () => this.setState({ sp: { f: i, j } }) }; }) }));
+      works: GAL[i].map((src, j, a) => ({ src, label: 'Фото ' + (j + 1) + ' из ' + a.length + ': открыть', open: () => this.setState({ sp: { f: i, j } }) })) }));
     const nf = formats.length;
     const fi = s.fmt === null ? 0 : s.fmt;
     const mNames = ['Главная', 'Прайс-лист', 'Мои работы', 'Обучение', 'Контакты'];
@@ -167,14 +170,9 @@ class Component extends DCLogic {
     const trX = 'translateX(calc(-0.5 * ' + cw + ' - ' + fi + ' * (' + cw + ' + 20px) + ' + s.drag + 'px))';
     const trTr = (s.dragging || rm) ? 'none' : 'transform .55s cubic-bezier(.2,.7,.2,1)';
     const fmtDots = slidesData.map((d, i) => ({ label: d.title, pick: () => goF(i), w: fi === i ? '40px' : '20px', bg: fi === i ? '#FF7A1F' : 'rgba(255,255,255,0.5)' }));
-    const works = [
-      { id: 0, area: '1 / 1 / 3 / 2', z: 1.05, o: '50% 35%', bg: '#1B1318', photo: true },
-      { id: 1, area: '1 / 2 / 2 / 3', z: 2.3, o: '50% 44%', bg: '#1B1318', photo: true },
-      { id: 2, area: '2 / 2 / 3 / 3', z: 2.6, o: '50% 70%', bg: '#1B1318', photo: true },
-      { id: 3, area: '1 / 3 / 3 / 4', z: 1.6, o: '30% 40%', bg: '#1B1318', photo: true },
-      { id: 4, area: '1 / 4 / 2 / 5', z: 2.4, o: '85% 27%', bg: '#1B1318', photo: true },
-      { id: 5, area: '2 / 4 / 3 / 5', z: 2.4, o: '50% 33%', bg: '#1B1318', photo: true }
-    ].map((w, k, a) => ({ ...w, label: 'Работа ' + (k + 1) + ' из ' + a.length + ': открыть', open: () => this.setState({ open: w.id }) }));
+    // Портфолио: img/my-works/1..8.jpg
+    const works = Array.from({ length: 8 }, (_, k) => ({ id: k, src: 'img/my-works/' + (k + 1) + '.jpg', bg: '#1B1318', photo: true }))
+      .map((w, k, a) => ({ ...w, label: 'Работа ' + (k + 1) + ' из ' + a.length + ': открыть', open: () => this.setState({ open: w.id }) }));
     const n = works.length;
     const lbw = s.open === null ? works[0] : works[s.open];
     const lb = { ...lbw, noPhoto: !lbw.photo };
@@ -209,10 +207,10 @@ class Component extends DCLogic {
       openMore: () => this.setState({ more: true }),
       closeMore: () => this.setState({ more: false }),
       spOpen: s.sp !== null,
-      sp: (() => { if (s.sp === null) return { z: 1, o: '50% 50%' }; const w = slidesData[s.sp.f].works[s.sp.j]; return { z: 1 + (w.z - 1) * 0.45, o: w.o }; })(),
+      sp: s.sp === null ? { src: '' } : { src: slidesData[s.sp.f].works[s.sp.j].src },
       spClose: () => this.setState({ sp: null }),
-      spNext: () => this.setState({ sp: { f: s.sp.f, j: (s.sp.j + 1) % 4 } }),
-      spPrev: () => this.setState({ sp: { f: s.sp.f, j: (s.sp.j + 3) % 4 } }),
+      spNext: () => { const c = slidesData[s.sp.f].works.length; this.setState({ sp: { f: s.sp.f, j: (s.sp.j + 1) % c } }); },
+      spPrev: () => { const c = slidesData[s.sp.f].works.length; this.setState({ sp: { f: s.sp.f, j: (s.sp.j + c - 1) % c } }); },
       cards, trX, trTr,
       stopDrag: e => { e.stopPropagation(); },
       fmtClose: () => this.setState({ fmt: null, flipped: false, more: false }),
