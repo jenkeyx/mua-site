@@ -2,11 +2,42 @@
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { menu: false, menuClosing: false, idx: 0, fmt: null, flipped: false, drag: 0, dragging: false, open: null, more: false, sp: null };
-    this._op = {}; this._top = 0;
+    this.state = { menu: false, menuClosing: false, idx: 0, fmt: null, flipped: false, drag: 0, dragging: false, open: null, more: false, sp: null, zs: 1, zx: 0, zy: 0 };
+    this._op = {}; this._top = 0; this._ptr = {}; this._lastTap = 0;
+    this.blockPageZoom();
   }
   reduce() {
     try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; }
+  }
+  // Любой сдвиг просмотрщика (открыть, закрыть, листать) сбрасывает зум фото
+  setState(patch) {
+    if (patch && ('open' in patch || 'sp' in patch) && !('zs' in patch)) patch = { ...patch, zs: 1, zx: 0, zy: 0 };
+    super.setState(patch);
+  }
+  viewerOpen() { return this.state.open !== null || this.state.sp !== null; }
+  // Запрет зума страницы: щипок на тачпаде, Ctrl/Cmd + колесо, Ctrl/Cmd + «+»/«−»/«0», жесты Safari
+  blockPageZoom() {
+    const opt = { passive: false };
+    document.addEventListener('wheel', e => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      const f = this._frame && this.viewerOpen() && document.body.contains(this._frame) ? this._frame : null;
+      if (f) { const r = f.getBoundingClientRect(); this.zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, r); }
+    }, opt);
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && ['+', '=', '-', '_', '0'].indexOf(e.key) >= 0) e.preventDefault();
+    });
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), opt));
+  }
+  clampZoom(s, x, y, r) {
+    s = Math.max(1, Math.min(5, s));
+    const mx = (s - 1) * r.width / 2, my = (s - 1) * r.height / 2;
+    return { zs: s, zx: s === 1 ? 0 : Math.max(-mx, Math.min(mx, x)), zy: s === 1 ? 0 : Math.max(-my, Math.min(my, y)) };
+  }
+  // Зум к точке (px, py — от центра рамки): точка под пальцем остаётся на месте
+  zoomAt(k, px, py, r) {
+    const st = this.state, s2 = Math.max(1, Math.min(5, st.zs * k)), q = s2 / st.zs;
+    this.setState(this.clampZoom(s2, px - q * (px - st.zx), py - q * (py - st.zy), r));
   }
   applyLayers() {
     const els = Array.prototype.slice.call(document.querySelectorAll('[data-zm-layer]'));
@@ -37,6 +68,7 @@ class Component extends DCLogic {
     const from = sc.scrollTop, to = i * sc.clientHeight, dist = Math.abs(to - from);
     if (dist < 2) return;
     if (this.reduce()) { sc.style.scrollSnapType = 'none'; sc.scrollTop = to; requestAnimationFrame(() => { sc.style.scrollSnapType = ''; }); return; }
+    this.setState({ idx: i }); // индекс меняем один раз заранее, пока идёт анимация, перерисовок нет
     const dur = Math.min(1500, 650 + (dist / Math.max(1, sc.clientHeight)) * 170);
     const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     sc.style.scrollSnapType = 'none'; sc.style.scrollBehavior = 'auto';
@@ -45,15 +77,18 @@ class Component extends DCLogic {
       const t = Math.min(1, (now - t0) / dur);
       sc.scrollTop = from + (to - from) * ease(t);
       if (t < 1) this._anim = requestAnimationFrame(step);
-      else { this._anim = null; sc.style.scrollSnapType = ''; sc.style.scrollBehavior = ''; }
+      else { this._anim = null; sc.scrollTop = to; sc.style.scrollSnapType = ''; sc.style.scrollBehavior = ''; }
     };
     this._anim = requestAnimationFrame(step);
   }
   closeMenu(then) {
     if (this.state.menuClosing) return;
     this.setState({ menuClosing: true });
-    if (then) setTimeout(then, 240);
-    setTimeout(() => this.setState({ menu: false, menuClosing: false }), 540);
+    setTimeout(() => {
+      this.setState({ menu: false, menuClosing: false });
+      // прокрутка стартует после того, как меню убрано и страница перерисована, а не поверх анимации закрытия
+      if (then) requestAnimationFrame(() => requestAnimationFrame(then));
+    }, 540);
   }
   renderVals() {
     const s = this.state;
@@ -199,7 +234,59 @@ class Component extends DCLogic {
       },
       notHero: s.idx > 0,
       goTop: () => this.go(0), goNext: () => this.go(1), goContact: () => this.go(4),
-      onScroll: e => { const t = e.target; const i = Math.round(t.scrollTop / Math.max(1, t.clientHeight)); if (i !== this.state.idx) this.setState({ idx: i }); },
+      onScroll: e => { if (this._anim) return; const t = e.target; const i = Math.round(t.scrollTop / Math.max(1, t.clientHeight)); if (i !== this.state.idx) this.setState({ idx: i }); },
+      zt: 'translate(' + s.zx + 'px,' + s.zy + 'px) scale(' + s.zs + ')',
+      zcur: s.zs > 1 ? 'grab' : 'zoom-in',
+      zmDown: e => {
+        this._frame = e.currentTarget;
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+        this._ptr[e.pointerId] = { x: e.clientX, y: e.clientY };
+        const ids = Object.keys(this._ptr), st = this.state, r = e.currentTarget.getBoundingClientRect();
+        this._r = r;
+        if (ids.length === 1) this._g = { type: 'pan', x: e.clientX, y: e.clientY, zx: st.zx, zy: st.zy, moved: false, t: Date.now() };
+        else if (ids.length === 2) {
+          const a = this._ptr[ids[0]], b = this._ptr[ids[1]];
+          this._g = { type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2 - r.left - r.width / 2, my: (a.y + b.y) / 2 - r.top - r.height / 2, zs: st.zs, zx: st.zx, zy: st.zy };
+        }
+      },
+      zmMove: e => {
+        const p = this._ptr[e.pointerId], g = this._g, r = this._r;
+        if (!p || !g) return;
+        p.x = e.clientX; p.y = e.clientY;
+        if (g.type === 'pan') {
+          const dx = e.clientX - g.x, dy = e.clientY - g.y;
+          if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
+          if (g.moved && this.state.zs > 1) this.setState(this.clampZoom(this.state.zs, g.zx + dx, g.zy + dy, r));
+        } else {
+          const ids = Object.keys(this._ptr); if (ids.length < 2) return;
+          const a = this._ptr[ids[0]], b = this._ptr[ids[1]];
+          const s2 = Math.max(1, Math.min(5, g.zs * Math.hypot(a.x - b.x, a.y - b.y) / g.d)), q = s2 / g.zs;
+          const cx = (a.x + b.x) / 2 - r.left - r.width / 2, cy = (a.y + b.y) / 2 - r.top - r.height / 2;
+          this.setState(this.clampZoom(s2, cx - q * (g.mx - g.zx), cy - q * (g.my - g.zy), r));
+        }
+      },
+      zmUp: e => {
+        const g = this._g, wasPan = g && g.type === 'pan';
+        delete this._ptr[e.pointerId];
+        const left = Object.keys(this._ptr).length;
+        if (left === 1) { const id = Object.keys(this._ptr)[0], st = this.state; this._g = { type: 'pan', x: this._ptr[id].x, y: this._ptr[id].y, zx: st.zx, zy: st.zy, moved: true, t: 0 }; return; }
+        this._g = null;
+        // двойной тап / двойной клик: приблизить или вернуть
+        if (wasPan && !g.moved && e.type === 'pointerup') {
+          const now = Date.now(), r = this._r;
+          if (now - this._lastTap < 320) {
+            this._lastTap = 0;
+            if (this.state.zs > 1) this.setState({ zs: 1, zx: 0, zy: 0 });
+            else this.zoomAt(2.5, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, r);
+          } else this._lastTap = now;
+        }
+      },
+      zmWheel: e => {
+        if (e.ctrlKey || e.metaKey) return; // это щипок/Ctrl+колесо: обрабатывает глобальный слушатель
+        const r = e.currentTarget.getBoundingClientRect();
+        this._frame = e.currentTarget;
+        this.zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, r);
+      },
       lightboxOpen: s.open !== null,
       lbClose: () => this.setState({ open: null }),
       lbNext: () => this.setState({ open: (s.open + 1) % n }),

@@ -22,6 +22,8 @@
 @font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/manrope-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
 html,body{height:100%}
+/* Зум страницы жестами запрещён; масштабируются только фото в просмотрщике (там touch-action:none) */
+*{touch-action:pan-x pan-y}
 html{background:#0B0709;-webkit-text-size-adjust:100%}
 body{margin:0;background:#0B0709}
 a{color:#2BB3F0}a:hover{color:#7FD3F7}
@@ -52,6 +54,9 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 @media (max-width:760px){.zm-mphoto{display:none !important}}
 @media (max-width:980px){.zm-morehead{padding-right:60px !important}}
 .zm-root{height:100vh;height:100dvh}
+/* жёсткая «магнитность»: резкий свайп на iPhone не перелетает через экран */
+.zm-scroll{scroll-snap-type:y mandatory;overscroll-behavior-y:contain}
+.zm-scroll>section{scroll-snap-stop:always}
 .zm-herobot{padding:0 24px 40px;padding-bottom:max(40px,env(safe-area-inset-bottom))}
 @media (max-width:640px){
 .zm-sec{padding:76px 20px 24px 20px !important;padding-bottom:max(24px,env(safe-area-inset-bottom)) !important}
@@ -59,7 +64,6 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .zm-dots{display:none !important}
 .zm-pr0{padding-right:0 !important}
 .zm-row-pad{padding-right:20px !important}
-.zm-scroll{scroll-snap-type:y proximity !important}
 .zm-fmts{flex-wrap:nowrap !important;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:-20px;padding-right:20px;scrollbar-width:none}
 .zm-fmts::-webkit-scrollbar{display:none}
 .zm-fmts .zm-card{flex:0 0 min(80vw,320px) !important;height:min(62vh,460px) !important;min-height:300px !important;scroll-snap-align:start}

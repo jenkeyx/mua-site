@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ZlataMua — визажист: макияж и обучение</title>
 <meta name="description" content="ZlataMua — визажист. Нюдовый, вечерний, свадебный и креативный макияж. Индивидуальное обучение: базовый курс с нуля, повышение квалификации, урок для себя, онлайн-курс по креативу.">
 <meta name="theme-color" content="#0B0709">
@@ -226,7 +226,7 @@
 <sc-if value="{{ spOpen }}" hint-placeholder-val="{{ false }}">
 <div data-zm-layer="80" onClick="{{ spBackdrop }}" style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(5,3,4,0.96);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;z-index:80">
 <div role="dialog" aria-modal="true" aria-label="Просмотр фото" style="width:100%;max-width:760px;display:flex;flex-direction:column;gap:16px">
-<div style="position:relative;overflow:hidden;height:560px;max-height:70vh;border-radius:20px;background:#1B1318"><img src="img/photo.jpg" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;transform-origin:{{sp.o}};transform:scale({{sp.z}})"></div>
+<div onPointerDown="{{ zmDown }}" onPointerMove="{{ zmMove }}" onPointerUp="{{ zmUp }}" onPointerCancel="{{ zmUp }}" onWheel="{{ zmWheel }}" style="touch-action:none;user-select:none;-webkit-user-select:none;cursor:{{zcur}};position:relative;overflow:hidden;height:560px;max-height:70vh;border-radius:20px;background:#1B1318"><div style="position:absolute;left:0;top:0;width:100%;height:100%;transform:{{zt}};will-change:transform"><img src="img/photo.jpg" alt="" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;transform-origin:{{sp.o}};transform:scale({{sp.z}});pointer-events:none"></div></div>
 <div style="display:flex;gap:10px;justify-content:flex-end">
 <button type="button" onClick="{{ spPrev }}" aria-label="Предыдущее фото" style="width:48px;height:48px;border-radius:999px;border:1.5px solid #FFFFFF;background:transparent;color:#FFFFFF;font-size:20px">←</button>
 <button type="button" onClick="{{ spNext }}" aria-label="Следующее фото" style="width:48px;height:48px;border-radius:999px;border:1.5px solid #FFFFFF;background:transparent;color:#FFFFFF;font-size:20px">→</button>
@@ -239,8 +239,8 @@
 <sc-if value="{{ lightboxOpen }}" hint-placeholder-val="{{ false }}">
 <div data-zm-layer="50" onClick="{{ lbBackdrop }}" style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(5,3,4,0.94);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;z-index:50">
 <div role="dialog" aria-modal="true" aria-label="Просмотр работы" style="width:100%;max-width:760px;display:flex;flex-direction:column;gap:16px">
-<div style="position:relative;overflow:hidden;height:560px;max-height:66vh;border-radius:20px;background:{{lb.bg}}">
-<sc-if value="{{ lb.photo }}" hint-placeholder-val="{{ false }}"><img src="img/photo.jpg" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#0B0709"></sc-if>
+<div onPointerDown="{{ zmDown }}" onPointerMove="{{ zmMove }}" onPointerUp="{{ zmUp }}" onPointerCancel="{{ zmUp }}" onWheel="{{ zmWheel }}" style="touch-action:none;user-select:none;-webkit-user-select:none;cursor:{{zcur}};position:relative;overflow:hidden;height:560px;max-height:66vh;border-radius:20px;background:{{lb.bg}}">
+<sc-if value="{{ lb.photo }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:0;width:100%;height:100%;transform:{{zt}};will-change:transform"><img src="img/photo.jpg" alt="" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#0B0709;pointer-events:none"></div></sc-if>
 <sc-if value="{{ lb.noPhoto }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;font-size:14px">[Фото работы]</div></sc-if>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-end">
