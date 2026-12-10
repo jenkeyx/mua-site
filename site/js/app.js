@@ -2,7 +2,7 @@
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { menu: false, menuClosing: false, idx: 0, fmt: null, flipped: false, drag: 0, dragging: false, open: null, more: false, sp: null, zs: 1, zx: 0, zy: 0 };
+    this.state = { menu: false, menuClosing: false, idx: 0, fmt: null, flipped: false, drag: 0, dragging: false, open: null, more: false, sp: null, zs: 1, zx: 0, zy: 0, za: 0 };
     this._op = {}; this._top = 0; this._ptr = {}; this._lastTap = 0;
     this.blockPageZoom();
   }
@@ -13,6 +13,34 @@ class Component extends DCLogic {
   setState(patch) {
     if (patch && ('open' in patch || 'sp' in patch) && !('zs' in patch)) patch = { ...patch, zs: 1, zx: 0, zy: 0 };
     super.setState(patch);
+  }
+  // Листание фото в просмотрщике: dir = +1 / -1 (по кругу)
+  viewerStep(dir, zx) {
+    const st = this.state, z = { zs: 1, zx: zx || 0, zy: 0 };
+    if (st.open !== null) this.setState({ open: (st.open + dir + this._nWorks) % this._nWorks, ...z });
+    else if (st.sp !== null) { const c = this._nSlide[st.sp.f]; this.setState({ sp: { f: st.sp.f, j: (st.sp.j + dir + c) % c }, ...z }); }
+  }
+  // Плавное листание: текущее фото уезжает, новое выезжает с другой стороны
+  viewerGo(dir) {
+    if (this._busy) return;
+    if (this.reduce()) { this.viewerStep(dir); return; }
+    const f = this._frame && document.body.contains(this._frame) ? this._frame : document.querySelector('.zm-vf');
+    const W = f ? f.getBoundingClientRect().width : 360;
+    this._busy = true;
+    this.setState({ zs: 1, zx: -dir * W, zy: 0, za: 1 });
+    setTimeout(() => {
+      this.viewerStep(dir, dir * W * 0.6); // новое фото ставим за краем, без анимации
+      this.setState({ za: 0 });
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        this.setState({ zx: 0, za: 1 });
+        setTimeout(() => { this.setState({ za: 0 }); this._busy = false; }, 260);
+      }));
+    }, 235);
+  }
+  // Лёгкий свайп: фото плавно возвращается на место
+  springBack() {
+    this.setState({ zx: 0, zy: 0, za: 1 });
+    setTimeout(() => { if (!this._busy) this.setState({ za: 0 }); }, 240);
   }
   viewerOpen() { return this.state.open !== null || this.state.sp !== null; }
   // Запрет зума страницы: щипок на тачпаде, Ctrl/Cmd + колесо, Ctrl/Cmd + «+»/«−»/«0», жесты Safari
@@ -174,6 +202,7 @@ class Component extends DCLogic {
     const works = Array.from({ length: 8 }, (_, k) => ({ id: k, src: 'img/my-works/' + (k + 1) + '.jpg', bg: '#1B1318', photo: true }))
       .map((w, k, a) => ({ ...w, label: 'Работа ' + (k + 1) + ' из ' + a.length + ': открыть', open: () => this.setState({ open: w.id }) }));
     const n = works.length;
+    this._nWorks = n; this._nSlide = slidesData.map(d => d.works.length);
     const lbw = s.open === null ? works[0] : works[s.open];
     const lb = { ...lbw, noPhoto: !lbw.photo };
     return {
@@ -187,6 +216,7 @@ class Component extends DCLogic {
       stopAnim: () => this.stopAnim(),
       menuToggle: () => { if (s.menu) this.closeMenu(); else { this.stopAnim(); this.setState({ menu: true, fmt: null, flipped: false, more: false, sp: null, open: null }); } },
       onKey: e => {
+        if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && this.viewerOpen()) { this.viewerGo(e.key === 'ArrowRight' ? 1 : -1); e.preventDefault(); return; }
         if (e.key !== 'Escape') return;
         const st = this.state;
         if (st.sp !== null) this.setState({ sp: null });
@@ -209,8 +239,8 @@ class Component extends DCLogic {
       spOpen: s.sp !== null,
       sp: s.sp === null ? { src: '' } : { src: slidesData[s.sp.f].works[s.sp.j].src },
       spClose: () => this.setState({ sp: null }),
-      spNext: () => { const c = slidesData[s.sp.f].works.length; this.setState({ sp: { f: s.sp.f, j: (s.sp.j + 1) % c } }); },
-      spPrev: () => { const c = slidesData[s.sp.f].works.length; this.setState({ sp: { f: s.sp.f, j: (s.sp.j + c - 1) % c } }); },
+      spNext: () => this.viewerGo(1),
+      spPrev: () => this.viewerGo(-1),
       cards, trX, trTr,
       stopDrag: e => { e.stopPropagation(); },
       fmtClose: () => this.setState({ fmt: null, flipped: false, more: false }),
@@ -234,8 +264,10 @@ class Component extends DCLogic {
       goTop: () => this.go(0), goNext: () => this.go(1), goContact: () => this.go(4),
       onScroll: e => { if (this._anim) return; const t = e.target; const i = Math.round(t.scrollTop / Math.max(1, t.clientHeight)); if (i !== this.state.idx) this.setState({ idx: i }); },
       zt: 'translate(' + s.zx + 'px,' + s.zy + 'px) scale(' + s.zs + ')',
+      ztr: s.za ? 'transform .24s cubic-bezier(.22,.8,.3,1)' : 'none',
       zcur: s.zs > 1 ? 'grab' : 'zoom-in',
       zmDown: e => {
+        if (this._busy) return;
         this._frame = e.currentTarget;
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
         this._ptr[e.pointerId] = { x: e.clientX, y: e.clientY };
@@ -255,6 +287,7 @@ class Component extends DCLogic {
           const dx = e.clientX - g.x, dy = e.clientY - g.y;
           if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
           if (g.moved && this.state.zs > 1) this.setState(this.clampZoom(this.state.zs, g.zx + dx, g.zy + dy, r));
+          else if (g.moved && !this._busy && Math.abs(dx) > Math.abs(dy)) this.setState({ zx: dx * 0.6, za: 0 }); // фото едет за пальцем
         } else {
           const ids = Object.keys(this._ptr); if (ids.length < 2) return;
           const a = this._ptr[ids[0]], b = this._ptr[ids[1]];
@@ -269,6 +302,12 @@ class Component extends DCLogic {
         const left = Object.keys(this._ptr).length;
         if (left === 1) { const id = Object.keys(this._ptr)[0], st = this.state; this._g = { type: 'pan', x: this._ptr[id].x, y: this._ptr[id].y, zx: st.zx, zy: st.zy, moved: true, t: 0 }; return; }
         this._g = null;
+        // свайп влево/вправо при обычном масштабе: следующее / предыдущее фото
+        if (wasPan && g.moved && this.state.zs === 1 && e.type === 'pointerup') {
+          const dx = e.clientX - g.x, dy = e.clientY - g.y;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { this.viewerGo(dx < 0 ? 1 : -1); return; }
+          this.springBack();
+        } else if (wasPan && g.moved && this.state.zs === 1) this.springBack();
         // двойной тап / двойной клик: приблизить или вернуть
         if (wasPan && !g.moved && e.type === 'pointerup') {
           const now = Date.now(), r = this._r;
@@ -287,8 +326,8 @@ class Component extends DCLogic {
       },
       lightboxOpen: s.open !== null,
       lbClose: () => this.setState({ open: null }),
-      lbNext: () => this.setState({ open: (s.open + 1) % n }),
-      lbPrev: () => this.setState({ open: (s.open - 1 + n) % n })
+      lbNext: () => this.viewerGo(1),
+      lbPrev: () => this.viewerGo(-1)
     };
   }
 }

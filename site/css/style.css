@@ -68,5 +68,20 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .zm-fmts::-webkit-scrollbar{display:none}
 .zm-fmts .zm-card{flex:0 0 min(80vw,320px) !important;height:min(62vh,460px) !important;min-height:300px !important;scroll-snap-align:start}
 }
+/* Просмотрщик фото */
+.zm-vtop{display:none}
+@media (max-width:640px){
+/* на телефоне фото на весь экран: сверху тёмный fade под бургер, снизу тёмный fade со стрелками и «Закрыть» */
+.zm-vw{padding:0 !important;background:#050304 !important;align-items:stretch !important}
+.zm-vd{max-width:none !important;height:100%;gap:0 !important;position:relative}
+.zm-vf{position:absolute !important;left:0;top:0;right:0;bottom:0;height:auto !important;max-height:none !important;border-radius:0 !important;background:#050304 !important}
+.zm-vtop{display:block;position:absolute;left:0;top:0;right:0;height:calc(96px + env(safe-area-inset-top));background:linear-gradient(to bottom,rgba(5,3,4,0.92),rgba(5,3,4,0));z-index:1;pointer-events:none}
+.zm-vc{position:absolute !important;left:0;right:0;bottom:0;z-index:2;display:flex !important;flex-wrap:nowrap !important;align-items:center;justify-content:space-between !important;gap:12px !important;padding:56px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(5,3,4,0.94) 35%,rgba(5,3,4,0));pointer-events:none}
+.zm-vc>div{display:contents !important}
+.zm-vc button{pointer-events:auto;background:rgba(11,7,9,0.45) !important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.zm-vc .zm-vx{background:#FF7A1F !important;flex:1 1 auto;order:2}
+.zm-vc .zm-vp{order:1}
+.zm-vc .zm-vn{order:3}
+}
 @media (prefers-reduced-motion:reduce){.zm-photo,.zm-title,.zm-sub,.zm-fade{animation:none}.zm-menu,.zm-menu-out,.zm-mi{animation:none}.zm-scroll{scroll-behavior:auto !important}.zm-flip,.zm-slot,.zm-bl,.zm-mt,.zm-card .zm-img{transition:none !important}}
 #app{height:100%}
