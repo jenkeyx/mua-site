@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZlataMua — визажист: макияж и обучение</title>
+<meta name="description" content="ZlataMua — визажист. Нюдовый, вечерний, свадебный и креативный макияж. Индивидуальное обучение: базовый курс с нуля, повышение квалификации, урок для себя, онлайн-курс по креативу.">
+<meta name="theme-color" content="#0B0709">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ZlataMua — визажист">
+<meta property="og:description" content="Макияж и индивидуальное обучение визажу.">
+<meta property="og:image" content="img/photo.jpg">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/unbounded-latin-200-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/photo.jpg" as="image">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="color:#fff;font-family:sans-serif;padding:24px">Для работы сайта включите JavaScript.</p></noscript>
+<template id="tpl">
+<div class="zm-root" onKeyDown="{{ onKey }}" style="position:relative;width:100%;min-height:520px;overflow:hidden;background:#0B0709;color:#FFFFFF;font-family:Manrope,sans-serif;font-size:16px;line-height:1.5">
+
+<div class="zm-top" data-zm-layer="0" style="position:absolute;left:0;right:0;top:0;z-index:10;padding:22px 96px 0 40px;display:flex;justify-content:space-between;align-items:center;pointer-events:none">
+<sc-if value="{{ notHero }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ goTop }}" style="pointer-events:auto;background:transparent;border:0;color:#FFFFFF;font-family:Unbounded,sans-serif;font-weight:300;font-size:22px;padding:8px 0;min-height:44px">ZlataMua</button></sc-if>
+<sc-if value="{{ notHero }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ goContact }}" style="pointer-events:auto;background:#FF7A1F;color:#0B0709;border:0;padding:10px 22px;border-radius:999px;font-size:15px;font-weight:600;min-height:44px">Записаться</button></sc-if>
+</div>
+
+<nav class="zm-dots" data-zm-layer="0" aria-label="Разделы" style="position:absolute;right:8px;top:0;bottom:0;z-index:10;display:flex;flex-direction:column;justify-content:center;align-items:center">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="6">
+<button type="button" onClick="{{ d.pick }}" aria-label="{{d.label}}" style="width:44px;height:30px;background:transparent;border:0;padding:0;display:flex;align-items:center;justify-content:center"><span style="display:block;width:10px;height:{{d.h}};border-radius:999px;background:{{d.bg}}"></span></button>
+</sc-for>
+</nav>
+
+<button type="button" onClick="{{ menuToggle }}" aria-label="{{menuLabel}}" aria-expanded="{{menuOpen}}" style="position:absolute;right:20px;top:18px;z-index:90;width:48px;height:48px;border-radius:999px;border:1.5px solid #FFFFFF;background:rgba(11,7,9,0.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0">
+<span class="zm-bl" style="position:absolute;left:50%;top:50%;width:20px;height:2px;margin:-1px 0 0 -10px;border-radius:2px;background:#FFFFFF;transform:{{b1}}"></span>
+<span class="zm-bl" style="position:absolute;left:50%;top:50%;width:20px;height:2px;margin:-1px 0 0 -10px;border-radius:2px;background:#FFFFFF;opacity:{{b2}}"></span>
+<span class="zm-bl" style="position:absolute;left:50%;top:50%;width:20px;height:2px;margin:-1px 0 0 -10px;border-radius:2px;background:#FFFFFF;transform:{{b3}}"></span>
+</button>
+
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<div class="{{menuClass}}" data-zm-layer="80" role="dialog" aria-modal="true" aria-label="Меню" style="position:absolute;left:0;top:0;right:0;bottom:0;z-index:80;background:#0B0709;overflow:hidden">
+<div class="zm-mphoto" style="position:absolute;right:0;top:0;bottom:0;width:38%;overflow:hidden">
+<img src="img/photo.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 32%;opacity:0.8">
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(to right,#0B0709,rgba(11,7,9,0.25))"></div>
+</div>
+<nav aria-label="Разделы сайта" style="position:absolute;left:0;top:0;right:0;bottom:0;box-sizing:border-box;padding:92px 40px 32px;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto">
+<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{menuItems}}" as="m" hint-placeholder-count="6">
+<li><button type="button" class="zm-mi" data-zm-focus="{{m.fm}}" onClick="{{ m.pick }}" style="animation-delay:{{m.delay}};display:flex;align-items:baseline;gap:18px;background:transparent;border:0;color:#FFFFFF;padding:4px 0;min-height:44px;text-align:left"><span style="font-size:13px;letter-spacing:0.14em;color:{{m.numColor}};font-weight:600;min-width:26px">{{m.n}}</span><span class="zm-mt" style="font-family:Unbounded,sans-serif;font-weight:300;font-size:clamp(24px,min(5.2vh,7.4vw),56px);line-height:1.15;color:{{m.color}}">{{m.name}}</span></button></li>
+</sc-for>
+</ul>
+<div style="display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-top:20px">
+<button type="button" onClick="{{ menuBook }}" style="background:#FF7A1F;color:#0B0709;border:0;padding:14px 28px;border-radius:999px;font-size:16px;font-weight:600;min-height:48px">Записаться</button>
+<div style="display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px">
+<a href="https://t.me/" style="color:#FFFFFF;text-decoration:none">Telegram</a>
+<a href="https://instagram.com/" style="color:#FFFFFF;text-decoration:none">Instagram</a>
+</div>
+</div>
+</nav>
+</div>
+</sc-if>
+
+<div class="zm-scroll" data-zm-layer="0" onScroll="{{ onScroll }}" onWheel="{{ stopAnim }}" onTouchStart="{{ stopAnim }}" style="height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-behavior:smooth">
+
+<section id="sec0" style="position:relative;height:100%;scroll-snap-align:start;overflow:hidden;background:#0B0709">
+<img class="zm-photo" src="img/photo.jpg" alt="Работа визажиста ZlataMua: яркий графичный макияж" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 30%">
+<div style="position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top,rgba(11,7,9,0.82),rgba(11,7,9,0))"></div>
+<div class="zm-herobot" style="position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+<h1 class="zm-title" style="margin:0;font-family:Unbounded,sans-serif;font-weight:200;font-size:clamp(44px,9.5vw,150px);line-height:1;color:#FFFFFF;text-shadow:0 2px 24px rgba(0,0,0,0.45)">ZlataMua</h1>
+<div class="zm-sub" style="display:flex;flex-direction:column;align-items:center;gap:18px">
+<span style="font-size:14px;letter-spacing:0.28em;text-transform:uppercase;color:#FFFFFF;font-weight:600">Makeup artist · [Город]</span>
+<button type="button" onClick="{{ goNext }}" style="background:transparent;border:0;color:#FFFFFF;font-size:14px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px">Листайте вниз<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l6 6 6-6"></path></svg></button>
+</div>
+</div>
+</section>
+
+<section id="sec1" class="zm-sec" style="height:100%;scroll-snap-align:start;box-sizing:border-box;padding:88px 72px 40px 40px;background:#0B0709;display:flex;flex-direction:column;justify-content:center">
+<div style="max-width:1100px;width:100%;margin:0 auto;max-height:100%;overflow-y:auto;display:flex;flex-wrap:wrap;gap:40px 64px;align-items:center">
+<div style="flex:1 1 260px;display:flex;flex-direction:column;gap:16px">
+<div style="font-size:13px;letter-spacing:0.22em;text-transform:uppercase;color:#2BB3F0;font-weight:600">Стоимость</div>
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-weight:300;font-size:clamp(34px,5vw,60px);line-height:1.1">Прайс-лист</h2>
+<p style="margin:0;color:#BFB0B8;max-width:320px">Чтобы закрепить дату и время, внесите бронь — 500&nbsp;₽.</p>
+</div>
+<div style="flex:2 1 400px;display:flex;flex-direction:column">
+<sc-for list="{{prices}}" as="p" hint-placeholder-count="2">
+<div style="display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:18px 0;border-bottom:1px solid #2E2228"><span style="font-size:18px;font-weight:500">{{p.name}}<span style="display:block;margin-top:4px;font-size:13px;font-weight:400;color:#BFB0B8">{{p.note}}</span></span><span style="font-family:Unbounded,sans-serif;font-weight:400;font-size:20px;white-space:nowrap">{{p.price}}</span></div>
+</sc-for>
+<div style="margin-top:28px;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:#2BB3F0;font-weight:600">Дополнительно</div>
+<sc-for list="{{extras}}" as="e" hint-placeholder-count="3">
+<div style="display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid #2E2228"><span style="font-size:16px;color:#E9DEE4">{{e.name}}<span style="display:block;margin-top:3px;font-size:13px;color:#BFB0B8">{{e.note}}</span></span><span style="font-family:Unbounded,sans-serif;font-weight:400;font-size:15px;text-align:right">{{e.price}}</span></div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section id="sec2" class="zm-sec" style="height:100%;scroll-snap-align:start;box-sizing:border-box;padding:88px 0 40px 40px;background:#140D11;display:flex;flex-direction:column;justify-content:center;gap:28px">
+<div class="zm-pr0" style="max-width:1100px;width:100%;margin:0 auto;padding-right:72px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:13px;letter-spacing:0.22em;text-transform:uppercase;color:#2BB3F0;font-weight:600">Портфолио</div>
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-weight:300;font-size:clamp(30px,4.5vw,52px);line-height:1.1">Мои работы</h2>
+</div>
+<div class="zm-row zm-row-pad" style="display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 72px 0 0">
+<sc-for list="{{works}}" as="w" hint-placeholder-count="6">
+<button type="button" onClick="{{ w.open }}" aria-label="{{w.label}}" style="flex:0 0 min(70vw,300px);height:min(52vh,420px);scroll-snap-align:start;border:0;border-radius:20px;background:{{w.bg}};position:relative;overflow:hidden;padding:0;cursor:pointer"><img src="img/photo.jpg" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;transform:scale({{w.z}});transform-origin:{{w.o}}"></button>
+</sc-for>
+</div>
+</section>
+
+<section id="sec3" class="zm-sec" style="height:100%;scroll-snap-align:start;box-sizing:border-box;padding:88px 72px 40px 40px;background:#0B0709;display:flex;flex-direction:column;justify-content:center">
+<div style="max-width:1100px;width:100%;margin:0 auto;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="font-size:13px;letter-spacing:0.22em;text-transform:uppercase;color:#2BB3F0;font-weight:600">Не только макияж</div>
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-weight:300;font-size:clamp(30px,4.5vw,52px);line-height:1.1">Обучение и форматы</h2>
+</div>
+<div class="zm-fmts" style="display:flex;flex-wrap:wrap;gap:16px">
+<sc-for list="{{formats}}" as="f" hint-placeholder-count="3">
+<button type="button" class="zm-card" onClick="{{ f.open }}" aria-label="{{f.title}}: открыть" style="flex:1 1 250px;height:min(54vh,470px);min-height:340px;position:relative;overflow:hidden;border:1px solid #2E2228;border-radius:24px;background:#0B0709;padding:0;text-align:left;color:#FFFFFF">
+<img class="zm-img" src="img/photo.jpg" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform-origin:{{f.origin}};transform:scale({{f.zoom}})">
+<span style="position:absolute;left:0;right:0;bottom:0;height:78%;background:linear-gradient(to top,rgba(11,7,9,0.94),rgba(11,7,9,0.55) 55%,rgba(11,7,9,0))"></span>
+<span style="position:absolute;left:22px;top:18px;right:22px;display:flex;justify-content:flex-start;align-items:flex-start">
+<span style="background:{{f.tagBg}};color:#0B0709;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px">{{f.tag}}</span>
+</span>
+<span style="position:absolute;left:22px;right:22px;bottom:22px;display:flex;flex-direction:column;gap:10px">
+<span style="font-family:Unbounded,sans-serif;font-weight:300;font-size:22px;line-height:1.2;display:block">{{f.title}}</span>
+<span style="color:#D6C9CF;font-size:15px;line-height:1.45;display:block">{{f.text}}</span>
+<span style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+<span style="font-family:Unbounded,sans-serif;font-weight:400;font-size:16px">{{f.price}}</span>
+<span class="zm-arr" style="width:44px;height:44px;border-radius:999px;border:1.5px solid #FFFFFF;display:flex;align-items:center;justify-content:center;color:#FFFFFF"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></svg></span>
+</span>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section id="sec4" class="zm-sec" style="height:100%;scroll-snap-align:start;box-sizing:border-box;padding:88px 72px 40px 40px;background:#140D11;display:flex;flex-direction:column;justify-content:center">
+<div style="max-width:1100px;width:100%;margin:0 auto;max-height:100%;overflow-y:auto;display:flex;flex-wrap:wrap;gap:40px 64px">
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:16px">
+<div style="font-size:13px;letter-spacing:0.22em;text-transform:uppercase;color:#2BB3F0;font-weight:600">Контакты</div>
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-weight:300;font-size:clamp(30px,4.5vw,52px);line-height:1.1">Запись и сотрудничество</h2>
+<p style="margin:0;color:#BFB0B8;max-width:380px">Напишите в удобный для Вас мессенджер и совместно с Вами подберем нужную дату и время 😛🫶🏻</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px"><a href="https://t.me/" style="border: 1.5px solid rgb(43, 179, 240); color: rgb(255, 255, 255); text-decoration: none; font-weight: 600; padding: 10px 20px; border-radius: 999px; min-height: 24px">Telegram</a><a href="https://instagram.com/" style="border: 1.5px solid rgb(43, 179, 240); color: rgb(255, 255, 255); text-decoration: none; font-weight: 600; padding: 10px 20px; border-radius: 999px; min-height: 24px">Instagram</a></div>
+</div>
+</div>
+</section>
+
+</div>
+
+<sc-if value="{{ fmtOpen }}" hint-placeholder-val="{{ false }}">
+<div class="zm-fade" data-zm-layer="60" role="dialog" aria-modal="true" aria-label="Формат обучения" onClick="{{ fmtBackdrop }}" onPointerDown="{{ dragDown }}" onPointerMove="{{ dragMove }}" onPointerUp="{{ dragUp }}" onPointerCancel="{{ dragUp }}" style="position:absolute;left:0;top:0;right:0;bottom:0;z-index:60;background:rgba(5,3,4,0.92);overflow:hidden;display:flex;align-items:center;touch-action:pan-y;user-select:none;-webkit-user-select:none">
+<div style="display:flex;gap:20px;flex:0 0 auto;margin-left:50%;transform:{{trX}};transition:{{trTr}}">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+<div class="zm-slot" onClick="{{ c.pick }}" style="flex:0 0 min(78vw,360px);height:min(82vh,640px);perspective:1400px;transform:scale({{c.scale}});opacity:{{c.op}};transition:transform .5s ease,opacity .5s ease">
+<div class="zm-flip" style="position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.7,.2,1) .12s;transform:rotateY({{c.rot}}deg)">
+<div style="position:absolute;left:0;top:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;overflow:hidden;background:#0B0709;border:1px solid #2E2228;box-sizing:border-box">
+<img src="img/photo.jpg" alt="" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform-origin:{{c.origin}};transform:scale({{c.zoom}});pointer-events:none">
+<div style="position:absolute;left:0;bottom:0;right:0;height:75%;background:linear-gradient(to top,rgba(11,7,9,0.94),rgba(11,7,9,0.5) 55%,rgba(11,7,9,0))"></div>
+<div style="position:absolute;left:22px;top:18px;right:22px;display:flex;justify-content:flex-start;align-items:flex-start"><span style="background:{{c.tagBg}};color:#0B0709;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px">{{c.tag}}</span></div>
+<div style="position:absolute;left:22px;right:22px;bottom:22px;font-family:Unbounded,sans-serif;font-weight:300;font-size:22px;line-height:1.2">{{c.title}}</div>
+</div>
+<div style="position:absolute;left:0;top:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);border-radius:24px;overflow:hidden;background:#140D11;border:1px solid #2E2228;border-top:3px solid {{c.tagBg}};box-sizing:border-box">
+<img src="img/photo.jpg" alt="" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0.16;transform-origin:{{c.origin}};transform:scale({{c.zoom}});pointer-events:none">
+<div style="position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto">
+<div style="display:flex;justify-content:space-between;align-items:center;flex:0 0 auto"><span style="background:{{c.tagBg}};color:#0B0709;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px">{{c.tag}}</span><button type="button" data-zm-focus="{{c.fm}}" onClick="{{ fmtClose }}" aria-label="Закрыть" style="width:44px;height:44px;border-radius:999px;border:1.5px solid #FFFFFF;background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center;padding:0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"></path></svg></button></div>
+<h3 style="margin:0;font-family:Unbounded,sans-serif;font-weight:300;font-size:20px;line-height:1.2;color:#FFFFFF;flex:0 0 auto">{{c.title}}</h3>
+<p style="margin:0;color:#E4D9DE;font-size:14px;line-height:1.5;flex:0 0 auto;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">{{c.long}}</p>
+<button type="button" onClick="{{ openMore }}" style="align-self:flex-start;flex:0 0 auto;background:transparent;border:1.5px solid #2BB3F0;color:#FFFFFF;padding:8px 18px;border-radius:999px;font-size:14px;font-weight:600;min-height:40px;display:flex;align-items:center;gap:8px">Развернуть <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l6 6 6-6"></path></svg></button>
+<div style="display:flex;gap:24px;flex:0 0 auto;margin-top:2px">
+<div><div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#2BB3F0;font-weight:600">Длительность</div><div style="font-size:15px;font-weight:500">{{c.time}}</div></div>
+<div><div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#2BB3F0;font-weight:600">Стоимость</div><div style="font-family:Unbounded,sans-serif;font-weight:400;font-size:15px">{{c.price}}</div></div>
+</div>
+<button type="button" onClick="{{ fmtBook }}" style="background:#FF7A1F;color:#0B0709;border:0;padding:12px 24px;border-radius:999px;font-size:16px;font-weight:600;min-height:46px;flex:0 0 auto">{{c.btn}}</button>
+<div style="margin-top:auto;flex:0 0 auto;display:flex;flex-direction:column;gap:8px;padding-top:4px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#2BB3F0;font-weight:600">Работы учеников</span><span style="font-size:12px;color:#BFB0B8">листайте →</span></div>
+<div class="zm-row" onPointerDown="{{ stopDrag }}" style="display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x;margin-right:-18px;padding-right:18px;-webkit-overflow-scrolling:touch">
+<sc-for list="{{c.works}}" as="w" hint-placeholder-count="4"><button type="button" onClick="{{ w.open }}" aria-label="{{w.label}}" style="flex:0 0 104px;height:124px;scroll-snap-align:start;border:0;border-radius:14px;background:#1B1318;padding:0;position:relative;overflow:hidden;cursor:pointer"><img src="img/photo.jpg" alt="" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform-origin:{{w.o}};transform:scale({{w.z}});pointer-events:none"></button></sc-for>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none">
+<div style="display:flex;gap:4px;pointer-events:auto"><sc-for list="{{fmtDots}}" as="d" hint-placeholder-count="3"><button type="button" onClick="{{ d.pick }}" aria-label="{{d.label}}" style="width:44px;height:32px;background:transparent;border:0;padding:0;display:flex;align-items:center;justify-content:center"><span style="display:block;height:4px;width:{{d.w}};border-radius:999px;background:{{d.bg}}"></span></button></sc-for></div>
+<span style="color:#BFB0B8;font-size:13px">Листайте карточки или выберите полоску</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ moreOpen }}" hint-placeholder-val="{{ false }}">
+<div class="zm-fade" data-zm-layer="70" role="dialog" aria-modal="true" aria-label="Подробнее о формате" style="position:absolute;left:0;top:0;right:0;bottom:0;z-index:70;background:#0B0709;overflow-y:auto">
+<div style="max-width:860px;margin:0 auto;padding:24px 28px 56px;box-sizing:border-box;display:flex;flex-direction:column;gap:26px">
+<div class="zm-morehead" style="display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;padding:8px 0;background:linear-gradient(#0B0709 70%,rgba(11,7,9,0));z-index:2">
+<span style="display:flex;align-items:center;gap:14px"><span style="background:{{ex.tagBg}};color:#0B0709;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px">{{ex.tag}}</span></span>
+<button type="button" data-zm-focus="1" onClick="{{ closeMore }}" style="height:46px;padding:0 22px;border-radius:999px;border:1.5px solid #FFFFFF;background:transparent;color:#FFFFFF;font-size:15px;font-weight:600">Свернуть</button>
+</div>
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-weight:300;font-size:clamp(28px,4vw,46px);line-height:1.15">{{ex.title}}</h2>
+<div style="position:relative;height:min(36vh,300px);border-radius:22px;overflow:hidden;background:#1B1318"><img src="img/photo.jpg" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform-origin:{{ex.origin}};transform:scale({{ex.zoom}})"></div>
+<div style="display:flex;flex-wrap:wrap;gap:20px 44px">
+<div><div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#2BB3F0;font-weight:600">Длительность</div><div style="font-size:17px;font-weight:500">{{ex.time}}</div></div>
+<div><div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#2BB3F0;font-weight:600">Стоимость</div><div style="font-family:Unbounded,sans-serif;font-weight:400;font-size:17px">{{ex.price}}</div></div>
+</div>
+<sc-for list="{{ex.sections}}" as="sec" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #2E2228;padding-top:20px">
+<h3 style="margin:0;font-family:Unbounded,sans-serif;font-weight:300;font-size:20px;color:#FFFFFF">{{sec.h}}</h3>
+<sc-if value="{{ sec.hasP }}" hint-placeholder-val="{{ true }}"><p style="margin:0;color:#E4D9DE;font-size:16px;line-height:1.6">{{sec.p}}</p></sc-if>
+<sc-if value="{{ sec.hasItems }}" hint-placeholder-val="{{ false }}"><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{sec.items}}" as="it" hint-placeholder-count="3"><li style="display:flex;gap:14px;align-items:flex-start"><span style="flex:0 0 auto;min-width:28px;font-family:Unbounded,sans-serif;font-weight:400;font-size:14px;line-height:1.7;color:{{it.mc}}">{{it.m}}</span><span style="display:flex;flex-direction:column;gap:4px"><span style="color:#FFFFFF;font-size:16px;font-weight:{{it.w}};line-height:1.5">{{it.t}}</span><sc-if value="{{ it.hasD }}" hint-placeholder-val="{{ false }}"><span style="color:#BFB0B8;font-size:15px;line-height:1.55">{{it.d}}</span></sc-if></span></li></sc-for>
+</ul></sc-if>
+</div>
+</sc-for>
+<div style="display:flex;flex-direction:column;gap:12px;border-top:1px solid #2E2228;padding-top:20px">
+<span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#2BB3F0;font-weight:600">Работы учеников</span>
+<div class="zm-row" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory">
+<sc-for list="{{ex.works}}" as="w" hint-placeholder-count="4"><button type="button" onClick="{{ w.open }}" aria-label="{{w.label}}" style="flex:0 0 150px;height:190px;scroll-snap-align:start;border:0;border-radius:16px;background:#1B1318;padding:0;position:relative;overflow:hidden;cursor:pointer"><img src="img/photo.jpg" alt="" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform-origin:{{w.o}};transform:scale({{w.z}});pointer-events:none"></button></sc-for>
+</div>
+</div>
+<button type="button" onClick="{{ fmtBook }}" style="align-self:flex-start;background:#FF7A1F;color:#0B0709;border:0;padding:14px 32px;border-radius:999px;font-size:17px;font-weight:600;min-height:52px">{{ex.btn}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ spOpen }}" hint-placeholder-val="{{ false }}">
+<div data-zm-layer="80" onClick="{{ spBackdrop }}" style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(5,3,4,0.96);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;z-index:80">
+<div role="dialog" aria-modal="true" aria-label="Просмотр фото" style="width:100%;max-width:760px;display:flex;flex-direction:column;gap:16px">
+<div style="position:relative;overflow:hidden;height:560px;max-height:70vh;border-radius:20px;background:#1B1318"><img src="img/photo.jpg" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;transform-origin:{{sp.o}};transform:scale({{sp.z}})"></div>
+<div style="display:flex;gap:10px;justify-content:flex-end">
+<button type="button" onClick="{{ spPrev }}" aria-label="Предыдущее фото" style="width:48px;height:48px;border-radius:999px;border:1.5px solid #FFFFFF;background:transparent;color:#FFFFFF;font-size:20px">←</button>
+<button type="button" onClick="{{ spNext }}" aria-label="Следующее фото" style="width:48px;height:48px;border-radius:999px;border:1.5px solid #FFFFFF;background:transparent;color:#FFFFFF;font-size:20px">→</button>
+<button type="button" data-zm-focus="1" onClick="{{ spClose }}" style="height:48px;padding:0 24px;border-radius:999px;border:0;background:#FF7A1F;color:#0B0709;font-size:15px;font-weight:600">Закрыть</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ lightboxOpen }}" hint-placeholder-val="{{ false }}">
+<div data-zm-layer="50" onClick="{{ lbBackdrop }}" style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(5,3,4,0.94);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;z-index:50">
+<div role="dialog" aria-modal="true" aria-label="Просмотр работы" style="width:100%;max-width:760px;display:flex;flex-direction:column;gap:16px">
+<div style="position:relative;overflow:hidden;height:560px;max-height:66vh;border-radius:20px;background:{{lb.bg}}">
+<sc-if value="{{ lb.photo }}" hint-placeholder-val="{{ false }}"><img src="img/photo.jpg" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#0B0709"></sc-if>
+<sc-if value="{{ lb.noPhoto }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;font-size:14px">[Фото работы]</div></sc-if>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-end">
+<div style="display:flex;gap:10px">
+<button type="button" onClick="{{ lbPrev }}" aria-label="Предыдущая работа" style="width:48px;height:48px;border-radius:999px;border:1.5px solid #FFFFFF;background:transparent;color:#FFFFFF;font-size:20px">←</button>
+<button type="button" onClick="{{ lbNext }}" aria-label="Следующая работа" style="width:48px;height:48px;border-radius:999px;border:1.5px solid #FFFFFF;background:transparent;color:#FFFFFF;font-size:20px">→</button>
+<button type="button" data-zm-focus="1" onClick="{{ lbClose }}" style="height:48px;padding:0 24px;border-radius:999px;border:0;background:#FF7A1F;color:#0B0709;font-size:15px;font-weight:600">Закрыть</button>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</template>
+<script src="js/morphdom.min.js"></script>
+<script src="js/runtime.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
