@@ -126,11 +126,12 @@ class Component extends DCLogic {
     const dots = names.map((n, i) => ({ label: n, pick: () => this.go(i), bg: s.idx === i ? '#FF7A1F' : '#8C7B84', h: s.idx === i ? '26px' : '10px' }));
     const prices = [
       { name: 'Нюд / вечерний / свадебный макияж', note: '1,5–2 часа', price: '5 500 ₽' },
-      { name: 'Креатив: яркий цветной макияж, графика и т. п.', note: '2,5–3 часа, в зависимости от референса', price: '7 000 ₽' }
+      { name: 'Креатив: яркий цветной макияж, графика и т. п.', note: '2,5–3 часа, в зависимости от референса', price: '7 000 ₽' },
+      { name: 'Полный образ', note: 'Макияж + укладка', price: '10 000 ₽' }
     ];
     const extras = [
-      { name: 'Запись до 9:00 или после 20:00', price: '+1 000 ₽ за каждый час' },
-      { name: 'Выезд по городу', price: '+4 500 ₽' }
+      { name: 'Запись до 9:00/после 20:00', price: '+1 000 ₽ за каждый час' },
+      { name: 'Выезд по СПб',note: 'Выезд по ЛО обсуждается лично', price: '+4 500 ₽' }
     ];
     // Фото курсов: img/courses/<папка>/1..N.jpg. Для индивидуального урока фото нет, блоки с фото не показываем
     const gal = (dir, n) => Array.from({ length: n }, (_, k) => 'img/courses/' + dir + '/' + (k + 1) + '.jpg');
@@ -140,7 +141,9 @@ class Component extends DCLogic {
       { n: '02', tag: 'Индивидуально', title: 'Индивидуальное повышение квалификации', text: 'Программа под ваш запрос: закрываем пробелы и усиливаем нужные навыки.', price: 'от 15 000 ₽', tagBg: '#FFFFFF' },
       { n: '03', tag: 'Для себя', title: 'Индивидуальный урок макияжа для себя', text: 'Персональный урок под черты вашего лица, уровень и желаемый результат.', price: '12 000 ₽', tagBg: '#FFFFFF' },
       { n: '04', tag: 'Онлайн', title: 'Онлайн-курс по креативному макияжу', text: '3 урока для визажистов: цвет, заклеивание бровей, стразы. Доступ навсегда.', price: '3 900 ₽', tagBg: '#FFFFFF' }
-    ].map((f, i) => ({ ...f, img: GAL[i][0] || '', hasImg: GAL[i].length > 0, noImg: GAL[i].length === 0, hasWorks: GAL[i].length > 0 }));
+    ].map((f, i) => ({ ...f, img: GAL[i][0] || '', hasImg: GAL[i].length > 0, hasWorks: GAL[i].length > 0,
+      // фото на лицевой стороне карточки; у индивидуального урока своего фото нет, ставим фото с баннера
+      cardImg: GAL[i][0] || 'img/photo.jpg' }));
     const fmtOpenFns = formats.map((f, i) => ({ ...f, open: () => { if (rm) { this.setState({ fmt: i, flipped: true, drag: 0 }); return; } this.setState({ fmt: i, flipped: false, drag: 0 }); setTimeout(() => this.setState({ flipped: true }), 90); } }));
     const P = (h, p) => ({ h, p, hasP: true, items: [], hasItems: false });
     const L = (h, list, p) => ({ h, p: p || '', hasP: !!p, hasItems: true, items: list.map(x => typeof x === 'string'
